@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>置身水中 · Submerged Water Art</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='38%25' cy='32%25' r='68%25'%3E%3Cstop offset='0%25' stop-color='%239be4f8'/%3E%3Cstop offset='55%25' stop-color='%23187a9e'/%3E%3Cstop offset='100%25' stop-color='%23041724'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='30' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23d8f6ff' stroke-opacity='0.6' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='7' fill='none' stroke='%23ffffff' stroke-opacity='0.75' stroke-width='2'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <video id="webcam" class="sr-video" playsinline muted autoplay></video>
+    <canvas id="water-canvas" aria-label="实时交互水波纹画布"></canvas>
+    <canvas id="debug-canvas" aria-hidden="true"></canvas>
+
+    <div id="ui-root" class="ui-root">
+      <div id="status-pill" class="status-pill" role="status" aria-live="polite">
+        <span class="status-dot" id="status-dot"></span>
+        <span id="status-text">正在初始化水体物理...</span>
+      </div>
+
+      <aside id="control-panel" class="control-panel" aria-label="水波交互控制面板">
+        <button
+          id="panel-toggle"
+          class="panel-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="panel-body"
+        >
+          <svg class="toggle-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2.5C12 2.5 5.5 9.8 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 9.8 12 2.5 12 2.5Z" />
+            <path d="M9.5 15.2a2.8 2.8 0 0 0 2.8 2.5" />
+          </svg>
+          <span class="toggle-label">参数控制</span>
+          <span class="mode-dot" id="panel-mode-dot" aria-hidden="true"></span>
+          <svg class="chevron-icon" viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 7.5 10 12.5 15 7.5" />
+          </svg>
+        </button>
+
+        <div id="panel-body" class="panel-body" hidden>
+          <div class="panel-section">
+            <div class="segmented" role="group" aria-label="画面来源">
+              <button id="btn-mode-camera" class="seg-btn" type="button" data-mode="camera">摄像头</button>
+              <button id="btn-mode-demo" class="seg-btn is-active" type="button" data-mode="demo">演示背景</button>
+            </div>
+          </div>
+
+          <div class="panel-section sliders-group">
+            <label class="slider-row" for="ctrl-damping">
+              <span class="slider-head">
+                <span>波纹阻尼</span>
+                <span id="val-damping" class="slider-val">0.986</span>
+              </span>
+              <input id="ctrl-damping" type="range" min="0.950" max="0.996" step="0.001" value="0.986" />
+            </label>
+
+            <label class="slider-row" for="ctrl-refraction">
+              <span class="slider-head">
+                <span>折射强度</span>
+                <span id="val-refraction" class="slider-val">1.15</span>
+              </span>
+              <input id="ctrl-refraction" type="range" min="0.00" max="2.50" step="0.05" value="1.15" />
+            </label>
+
+            <label class="slider-row" for="ctrl-dispersion">
+              <span class="slider-head">
+                <span>色散强度</span>
+                <span id="val-dispersion" class="slider-val">1.00</span>
+              </span>
+              <input id="ctrl-dispersion" type="range" min="0.00" max="2.50" step="0.05" value="1.00" />
+            </label>
+
+            <label class="slider-row" for="ctrl-mood">
+              <span class="slider-head">
+                <span>水下氛围与焦散</span>
+                <span id="val-mood" class="slider-val">1.00</span>
+              </span>
+              <input id="ctrl-mood" type="range" min="0.00" max="1.80" step="0.05" value="1.00" />
+            </label>
+          </div>
+
+          <div class="panel-section toggles-group">
+            <label class="switch-row" for="ctrl-ambient">
+              <span>自动微澜</span>
+              <input id="ctrl-ambient" class="switch-input" type="checkbox" checked />
+              <span class="switch-track" aria-hidden="true"></span>
+            </label>
+
+            <label class="switch-row" for="ctrl-skeleton">
+              <span>手势骨架调试</span>
+              <input id="ctrl-skeleton" class="switch-input" type="checkbox" />
+              <span class="switch-track" aria-hidden="true"></span>
+            </label>
+
+            <label class="switch-row" for="ctrl-audio">
+              <span>环境水声</span>
+              <input id="ctrl-audio" class="switch-input" type="checkbox" />
+              <span class="switch-track" aria-hidden="true"></span>
+            </label>
+          </div>
+
+          <div class="panel-section actions-row">
+            <button id="btn-reset" class="action-btn" type="button">重置水面</button>
+          </div>
+
+          <div class="panel-footer">
+            <p>食指划水 · 张掌推浪 · 捏合点水</p>
+            <p>按 <kbd>H</kbd> 键隐藏/显示全部界面</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
