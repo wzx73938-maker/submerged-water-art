@@ -50,7 +50,7 @@
 ### 安装与启动
 
 ```bash
-git clone https://github.com/wzx20060910/submerged-water-art.git
+git clone https://github.com/WZX73938-maker/submerged-water-art.git
 cd submerged-water-art
 npm install
 npm run dev
@@ -111,5 +111,5 @@ submerged-water-art/
 
 ## 作者与许可
 
-- 作者：**wzx20060910**（<wzx73938@gmail.com>）
+- 作者：**WZX73938-maker**（<wzx73938@gmail.com>）
 - 许可证：[MIT License](LICENSE)
